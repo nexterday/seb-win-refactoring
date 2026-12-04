@@ -1,12 +1,34 @@
 # Native Windows Authentication (Windows Hello, Passkeys, WAM)
 
 > [!WARNING]
-> **Status: not yet compiled or tested on Windows.** This implementation was written against the source of this repository without access to a
-> Windows build environment. It must be built, unit tested (see CI) and validated manually on real Windows 10/11 machines (checklist below)
+> This PILOT implementation must be built, unit tested (see CI) and validated manually and thoroughly on real Windows 10/11 machines (checklist below)
 > before it is used in any exam or distributed in a signed installer.
 
-## Why
+## Idea
+[Pilot Zero] is a hollestic approach to address the creeping of the native autherntication on Windows 11, which ncessiates a solution that doesnt compromise SEB. This approch is aiming to modify SEB Win so an administrator can selectively permit native Windows authentication interfaces (Windows Hello, WebAuthn / FIDO2, Windows Credential UI, WAM, Security key UI) during SSO, without broadly disabling kiosk restrictions or allowing arbitrary applications, then restore SEB foreground/focus after authentication completes.
 
+## Approach:
+1. Settings model: Add a NativeAuthenticationSettings model containing individual Boolean switches and a
+conservative default policy.
+2. Configuration serialization: Map the settings through the existing SEB configuration keys and
+application data mapper so administrators can distribute them in .seb configuration files.
+3. Process/window monitoring: Extend the application-monitoring decision path to recognise only
+documented, expected Windows authentication components and their associated UI. Process permission
+alone is not sufficient: the dialog's owning process, window identity, parent/owner relationship and
+authentication context must be considered.
+4. Focus handling: Preserve the approved authentication UI while it is active, then restore focus to SEB
+when the flow ends. Do not exempt unrelated windows owned by the same process.
+
+## Security requirements
+- Do not disable kiosk mode or relax the general application allowlist.
+- Do not allow Explorer, Task Manager, shells, command prompts or arbitrary child processes as a side
+effect.
+- Fail closed when a window cannot be positively associated with an approved authentication flow.
+- Log allow/deny decisions for troubleshooting, without logging credentials, tokens or biometric data.
+- Keep each exception independently configurable and default to disabled until the institution explicitly
+enables it.
+
+## Timeline of cumminity attempts
 Microsoft Entra ID makes passkeys the default sign-in method. The passkey prompt is a native *Windows Security* dialog, which SEB's application
 monitor hides or closes, so SSO pages wait forever ([#1518](https://github.com/SafeExamBrowser/seb-win-refactoring/issues/1518),
 [#921](https://github.com/SafeExamBrowser/seb-win-refactoring/issues/921)).
@@ -33,7 +55,7 @@ keys to a configuration changes its Config Key hash. `RestoreFocus` is not an ex
 Windows hosts the Hello, WebAuthn, credential and security-key dialogs in the same broker (`CredentialUIBroker.exe`), so they cannot always be
 told apart: enabling **any** of these four permits the broker, and WAM alone does **not**. Each setting is still evaluated independently.
 
-### 2. `AuthenticodeVerifier` – closes the spoofing hole of #1518
+### 2. `AuthenticodeVerifier` closes the spoofing hole of #1518
 
 `SafeExamBrowser.WindowsApi/AuthenticodeVerifier.cs` (`IAuthenticodeVerifier`) verifies signatures with `WinVerifyTrust`, for embedded **and
 catalog** signatures (most Windows system files, including the credential broker, are catalog-signed).
@@ -44,7 +66,7 @@ files yield no signature at all. The new class does not have these weaknesses. T
 revocation checks are off and network retrieval is cache-only (no network access during an exam), and results are cached for 60 s and only for
 an unchanged file (size and write time).
 
-### 3. `NativeAuthenticationPolicy` – fail-closed decision in the application monitor
+### 3. `NativeAuthenticationPolicy` fail-closed decision in the application monitor
 
 A window is only permitted if **all** of these hold (every denial of a candidate is logged with its reason):
 
@@ -56,7 +78,7 @@ A window is only permitted if **all** of these hold (every denial of a candidate
 6. The flow was started from within SEB (SEB lost the foreground within the last 30 s) and has not run longer than 5 minutes.
 
 Other windows of the same process are evaluated individually; Explorer, Task Manager, shells and arbitrary children are never part of the
-catalog. Logs contain names, IDs and window class names only – no window titles, credentials, tokens or biometric data. When all windows of the
+catalog. Logs contain names, IDs and window class names only - no window titles, credentials, tokens or biometric data. When all windows of the
 flow are gone, SEB brings one of its own regular windows back to the foreground (if `RestoreFocus` is on).
 
 ## Known limitations
@@ -73,10 +95,10 @@ flow are gone, SEB brings one of its own regular windows back to the foreground 
 
 ## Tests and CI
 
-* `SafeExamBrowser.Monitoring.UnitTests` – policy decision matrix (spoofed names, locations, signatures, owners, context, timeouts, focus).
-* `SafeExamBrowser.WindowsApi.UnitTests` – real `WinVerifyTrust` tests (genuine, unsigned, tampered, copied/renamed binaries, caching, locking).
-* `SafeExamBrowser.Configuration.UnitTests` – key mapping and defaults.
-* `.github/workflows/build-and-test.yml` – builds the solution (x64/x86) on `windows-latest` and runs all unit test assemblies; AppVeyor config
+* `SafeExamBrowser.Monitoring.UnitTests` - policy decision matrix (spoofed names, locations, signatures, owners, context, timeouts, focus).
+* `SafeExamBrowser.WindowsApi.UnitTests` - real `WinVerifyTrust` tests (genuine, unsigned, tampered, copied/renamed binaries, caching, locking).
+* `SafeExamBrowser.Configuration.UnitTests` - key mapping and defaults.
+* `.github/workflows/build-and-test.yml` - builds the solution (x64/x86) on `windows-latest` and runs all unit test assemblies; AppVeyor config
   was extended with the two new test projects.
 
 ## Manual validation checklist (Windows 10/11, each kiosk mode)
@@ -87,11 +109,3 @@ flow are gone, SEB brings one of its own regular windows back to the foreground 
 - [ ] A copy of any other executable renamed to `CredentialUIBroker.exe` (also in System32 look-alike folders) stays blocked.
 - [ ] Explorer, Task Manager, cmd and other applications stay blocked during an active flow.
 - [ ] Multi-monitor; with and without SEB service; 32-bit and 64-bit build.
-
-## Applying the patch
-
-```
-git checkout master
-git apply --check native-authentication.patch
-git am native-authentication.patch   # or: git apply native-authentication.patch
-```
