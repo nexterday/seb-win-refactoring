@@ -245,6 +245,21 @@ namespace SafeExamBrowser.WindowsApi
 			return processId;
 		}
 
+		public IntPtr GetOwnerWindow(IntPtr window)
+		{
+			const uint GW_OWNER = 4;
+
+			return User32.GetWindow(window, GW_OWNER);
+		}
+
+		public string GetWindowClassName(IntPtr window)
+		{
+			var builder = new StringBuilder(256);
+			var length = User32.GetClassName(window, builder, builder.Capacity);
+
+			return length > 0 ? builder.ToString() : string.Empty;
+		}
+
 		public IntPtr GetShellWindowHandle()
 		{
 			return User32.FindWindow("Shell_TrayWnd", default);

@@ -21,6 +21,7 @@ namespace SafeExamBrowser.Monitoring.Applications
 {
 	public class ApplicationMonitor : IApplicationMonitor
 	{
+		private readonly IAuthenticodeVerifier authenticodeVerifier;
 		private readonly IList<BlacklistApplication> blacklist;
 		private readonly ILogger logger;
 		private readonly INativeMethods nativeMethods;
@@ -30,6 +31,7 @@ namespace SafeExamBrowser.Monitoring.Applications
 
 		private Guid? captureHookId;
 		private Guid? foregroundHookId;
+		private NativeAuthenticationPolicy nativeAuthentication;
 		private IList<IProcess> processes;
 		private Window activeWindow;
 
@@ -37,8 +39,9 @@ namespace SafeExamBrowser.Monitoring.Applications
 		public event InstanceStartedEventHandler InstanceStarted;
 		public event TerminationFailedEventHandler TerminationFailed;
 
-		public ApplicationMonitor(int interval_ms, ILogger logger, INativeMethods nativeMethods, IProcessFactory processFactory)
+		public ApplicationMonitor(int interval_ms, ILogger logger, INativeMethods nativeMethods, IProcessFactory processFactory, IAuthenticodeVerifier authenticodeVerifier)
 		{
+			this.authenticodeVerifier = authenticodeVerifier;
 			this.blacklist = new List<BlacklistApplication>();
 			this.logger = logger;
 			this.nativeMethods = nativeMethods;
@@ -52,6 +55,7 @@ namespace SafeExamBrowser.Monitoring.Applications
 		{
 			var result = new InitializationResult();
 
+			InitializeNativeAuthentication(settings);
 			InitializeProcesses();
 			InitializeBlacklist(settings, result);
 			InitializeWhitelist(settings, result);
@@ -133,7 +137,7 @@ namespace SafeExamBrowser.Monitoring.Applications
 
 				Task.Run(() =>
 				{
-					if (!IsAllowed(window) && !TryHide(window))
+					if (!IsAllowed(window, true) && !TryHide(window))
 					{
 						Close(window);
 					}
@@ -283,6 +287,18 @@ namespace SafeExamBrowser.Monitoring.Applications
 			Task.Run(() => InstanceStarted?.Invoke(applicationId, process));
 		}
 
+		private void InitializeNativeAuthentication(ApplicationSettings settings)
+		{
+			var nativeSettings = settings.NativeAuthentication ?? new NativeAuthenticationSettings();
+
+			nativeAuthentication = new NativeAuthenticationPolicy(logger, nativeMethods, authenticodeVerifier, nativeSettings);
+
+			if (nativeSettings.IsAnyAllowed)
+			{
+				logger.Info($"Native authentication interfaces are permitted [Windows Hello: {nativeSettings.AllowWindowsHello}, WebAuthn: {nativeSettings.AllowWebAuthn}, Credential UI: {nativeSettings.AllowCredentialUi}, WAM: {nativeSettings.AllowWebAccountManager}, Security Key: {nativeSettings.AllowSecurityKeyUi}, Restore Focus: {nativeSettings.RestoreFocus}].");
+			}
+		}
+
 		private void InitializeProcesses()
 		{
 			processes = processFactory.GetAllRunning();
@@ -368,13 +384,25 @@ namespace SafeExamBrowser.Monitoring.Applications
 			return true;
 		}
 
-		private bool IsAllowed(Window window)
+		private bool IsAllowed(Window window, bool foregroundChanged = false)
 		{
 			var allowed = false;
 
 			if (TryGetProcessFor(window, out var process))
 			{
-				allowed = BelongsToSafeExamBrowser(process) || IsWhitelisted(process, out _);
+				var isSafeExamBrowser = BelongsToSafeExamBrowser(process);
+
+				if (foregroundChanged)
+				{
+					nativeAuthentication?.NotifyForegroundChanged(isSafeExamBrowser);
+				}
+
+				allowed = isSafeExamBrowser || IsWhitelisted(process, out _);
+
+				if (!allowed && nativeAuthentication != null)
+				{
+					allowed = nativeAuthentication.IsAllowed(process, window.Handle);
+				}
 			}
 
 			if (!allowed)
@@ -461,6 +489,8 @@ namespace SafeExamBrowser.Monitoring.Applications
 						Close(window);
 					}
 				}
+
+				nativeAuthentication?.Update();
 			}
 			catch (Exception e)
 			{

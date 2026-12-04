@@ -101,6 +101,13 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 		{
 			var settings = new AppSettings();
 
+			settings.Applications.NativeAuthentication.AllowCredentialUi = false;
+			settings.Applications.NativeAuthentication.AllowSecurityKeyUi = false;
+			settings.Applications.NativeAuthentication.AllowWebAccountManager = false;
+			settings.Applications.NativeAuthentication.AllowWebAuthn = false;
+			settings.Applications.NativeAuthentication.AllowWindowsHello = false;
+			settings.Applications.NativeAuthentication.RestoreFocus = true;
+
 			settings.Applications.Blacklist.Add(new BlacklistApplication { ExecutableName = "aa.exe", OriginalName = "aa.exe" });
 			settings.Applications.Blacklist.Add(new BlacklistApplication { ExecutableName = "AA_v3.exe", OriginalName = "AA_v3.exe" });
 			settings.Applications.Blacklist.Add(new BlacklistApplication { ExecutableName = "AeroAdmin.exe", OriginalName = "AeroAdmin.exe" });

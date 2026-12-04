@@ -57,6 +57,7 @@
   <ItemGroup>
     <Compile Include="Applications\ApplicationSettings.cs" />
     <Compile Include="Applications\BlacklistApplication.cs" />
+    <Compile Include="Applications\NativeAuthenticationSettings.cs" />
     <Compile Include="Applications\WhitelistApplication.cs" />
     <Compile Include="Browser\FilterSettings.cs" />
     <Compile Include="Browser\BrowserSettings.cs" />

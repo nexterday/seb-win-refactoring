@@ -111,6 +111,16 @@ namespace SafeExamBrowser.WindowsApi.Contracts
 		uint GetProcessIdFor(IntPtr window);
 
 		/// <summary>
+		/// Retrieves the owner of the specified window (i.e. the window which owns it, not its parent), or <c>IntPtr.Zero</c> if the window has no owner.
+		/// </summary>
+		IntPtr GetOwnerWindow(IntPtr window);
+
+		/// <summary>
+		/// Retrieves the name of the window class of the specified window, or an empty string if it could not be determined.
+		/// </summary>
+		string GetWindowClassName(IntPtr window);
+
+		/// <summary>
 		/// Retrieves a window handle to the Windows taskbar. Returns <c>IntPtr.Zero</c> if the taskbar could not be found (i.e. if it isn't running).
 		/// </summary>
 		IntPtr GetShellWindowHandle();

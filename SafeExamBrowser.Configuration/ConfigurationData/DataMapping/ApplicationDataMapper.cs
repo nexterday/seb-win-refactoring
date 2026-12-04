@@ -20,12 +20,38 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 		{
 			switch (key)
 			{
+				case Keys.Applications.AllowNativeAuthCredentialUi:
+					MapBoolean(value, v => settings.Applications.NativeAuthentication.AllowCredentialUi = v);
+					break;
+				case Keys.Applications.AllowNativeAuthSecurityKeyUi:
+					MapBoolean(value, v => settings.Applications.NativeAuthentication.AllowSecurityKeyUi = v);
+					break;
+				case Keys.Applications.AllowNativeAuthWebAccountManager:
+					MapBoolean(value, v => settings.Applications.NativeAuthentication.AllowWebAccountManager = v);
+					break;
+				case Keys.Applications.AllowNativeAuthWebAuthn:
+					MapBoolean(value, v => settings.Applications.NativeAuthentication.AllowWebAuthn = v);
+					break;
+				case Keys.Applications.AllowNativeAuthWindowsHello:
+					MapBoolean(value, v => settings.Applications.NativeAuthentication.AllowWindowsHello = v);
+					break;
 				case Keys.Applications.Blacklist:
 					MapApplicationBlacklist(settings, value);
+					break;
+				case Keys.Applications.NativeAuthRestoreFocus:
+					MapBoolean(value, v => settings.Applications.NativeAuthentication.RestoreFocus = v);
 					break;
 				case Keys.Applications.Whitelist:
 					MapApplicationWhitelist(settings, value);
 					break;
+			}
+		}
+
+		private void MapBoolean(object value, Action<bool> assign)
+		{
+			if (value is bool flag)
+			{
+				assign(flag);
 			}
 		}
 

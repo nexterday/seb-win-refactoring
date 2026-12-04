@@ -66,6 +66,9 @@
     <Compile Include="Events\ProcessTerminatedEventHandler.cs" />
     <Compile Include="Events\SystemEventCallback.cs" />
     <Compile Include="Events\TerminationActivatorEventHandler.cs" />
+    <Compile Include="AuthenticodeResult.cs" />
+    <Compile Include="AuthenticodeStatus.cs" />
+    <Compile Include="IAuthenticodeVerifier.cs" />
     <Compile Include="IBounds.cs" />
     <Compile Include="IDesktop.cs" />
     <Compile Include="IDesktopFactory.cs" />

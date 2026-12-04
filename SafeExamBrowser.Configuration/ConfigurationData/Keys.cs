@@ -16,6 +16,11 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 		{
 			internal const string Active = "active";
 			internal const string AllowCustomPath = "allowUserToChooseApp";
+			internal const string AllowNativeAuthCredentialUi = "allowNativeAuthCredentialUi";
+			internal const string AllowNativeAuthSecurityKeyUi = "allowNativeAuthSecurityKeyUi";
+			internal const string AllowNativeAuthWebAccountManager = "allowNativeAuthWebAccountManager";
+			internal const string AllowNativeAuthWebAuthn = "allowNativeAuthWebAuthn";
+			internal const string AllowNativeAuthWindowsHello = "allowNativeAuthWindowsHello";
 			internal const string AllowRunning = "runInBackground";
 			internal const string Argument = "argument";
 			internal const string Arguments = "arguments";
@@ -26,6 +31,7 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			internal const string DisplayName = "title";
 			internal const string ExecutableName = "executable";
 			internal const string ExecutablePath = "path";
+			internal const string NativeAuthRestoreFocus = "nativeAuthRestoreFocus";
 			internal const string OperatingSystem = "os";
 			internal const string OriginalName = "originalName";
 			internal const string ShowInShell = "iconInTaskbar";

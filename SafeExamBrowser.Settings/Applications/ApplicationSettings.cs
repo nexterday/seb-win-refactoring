@@ -23,12 +23,18 @@ namespace SafeExamBrowser.Settings.Applications
 		public IList<BlacklistApplication> Blacklist { get; set; }
 
 		/// <summary>
+		/// Defines which native Windows authentication interfaces (e.g. Windows Hello, passkeys) are permitted during a session.
+		/// </summary>
+		public NativeAuthenticationSettings NativeAuthentication { get; set; }
+
+		/// <summary>
 		/// All applications which are allowed to run during a session.
 		/// </summary>
 		public IList<WhitelistApplication> Whitelist { get; set; }
 
 		public ApplicationSettings()
 		{
+			NativeAuthentication = new NativeAuthenticationSettings();
 			Blacklist = new List<BlacklistApplication>();
 			Whitelist = new List<WhitelistApplication>();
 		}

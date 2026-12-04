@@ -55,6 +55,7 @@
     <Reference Include="System.Management" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AuthenticodeVerifier.cs" />
     <Compile Include="Constants\Constant.cs" />
     <Compile Include="Constants\ExtendedWindowStyles.cs" />
     <Compile Include="Constants\HookType.cs" />
@@ -108,6 +109,7 @@
     <Compile Include="Types\WindowStyle.cs" />
     <Compile Include="User32.cs" />
     <Compile Include="WinInet.cs" />
+    <Compile Include="Wintrust.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SafeExamBrowser.Logging.Contracts\SafeExamBrowser.Logging.Contracts.csproj">

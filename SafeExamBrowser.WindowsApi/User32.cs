@@ -59,6 +59,12 @@ namespace SafeExamBrowser.WindowsApi
 		[DllImport("user32.dll", SetLastError = true)]
 		internal static extern bool GetUserObjectInformation(IntPtr hObj, int nIndex, IntPtr pvInfo, int nLength, ref int lpnLengthNeeded);
 
+		[DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+		internal static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+		[DllImport("user32.dll", SetLastError = true)]
+		internal static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
 		[DllImport("user32.dll", SetLastError = true)]
 		internal static extern uint GetWindowLong(IntPtr hWnd, WindowLongFlags nIndex);
 
