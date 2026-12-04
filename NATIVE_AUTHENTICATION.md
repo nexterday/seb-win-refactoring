@@ -5,7 +5,7 @@
 > before it is used in any exam or distributed in a signed installer.
 
 ## Idea
-[Pilot Zero] is a hollestic approach to address the creeping of the native autherntication on Windows 11, which ncessiates a solution that doesnt compromise SEB. This approch is aiming to modify SEB Win so an administrator can selectively permit native Windows authentication interfaces (Windows Hello, WebAuthn / FIDO2, Windows Credential UI, WAM, Security key UI) during SSO, without broadly disabling kiosk restrictions or allowing arbitrary applications, then restore SEB foreground/focus after authentication completes.
+[Pilot Zero] is a hollestic approach to address the creeping of the native autherntication on Windows 11, which ncessiates a solution that doesnt compromise SEB. This approch is aiming to modify SEB Win so an administrator can selectively permit native Windows authentication interfaces (`Windows Hello, WebAuthn / FIDO2, Windows Credential UI, WAM, Security key UI`) during SSO, without broadly disabling kiosk restrictions or allowing arbitrary applications, then restore SEB foreground/focus after authentication completes.
 
 ## Approach:
 1. Settings model: Add a NativeAuthenticationSettings model containing individual Boolean switches and a
