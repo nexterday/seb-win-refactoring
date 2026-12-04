@@ -28,13 +28,15 @@ effect.
 - Keep each exception independently configurable and default to disabled until the institution explicitly
 enables it.
 
-## Timeline of cumminity attempts
+## Timeline of community attempts
 Microsoft Entra ID makes passkeys the default sign-in method. The passkey prompt is a native *Windows Security* dialog, which SEB's application
 monitor hides or closes, so SSO pages wait forever ([#1518](https://github.com/SafeExamBrowser/seb-win-refactoring/issues/1518),
 [#921](https://github.com/SafeExamBrowser/seb-win-refactoring/issues/921)).
 
 The current workaround is to permit `CredentialUIBroker.exe` as an application. As noted in #1518, this is unsafe unless the original name
 **and** signature are set, because students could rename another application (e.g. Firefox) to `CredentialUIBroker.exe`.
+
+There is a pull request ([#1595]https://github.com/SafeExamBrowser/seb-win-refactoring/pull/1595) that has a different approach, but more importantly, it doest have an AuthenticodeVerifier to verify the authenticity of CredentialUIBroker.
 
 ## What this change adds
 
